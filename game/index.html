@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABYSSAL VAULT - Tri-Spectrum Escape</title>
+<meta name="description" content="A retro-sci-fi deep-sea escape room. Four 3D rooms, a Normal/UV/Thermal visor, 16 puzzles, 24 items, 4 endings. Fully offline.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-visor="normal">
+<div id="app">
+  <div id="gl"></div>
+  <div id="visorOverlay" class="visor-normal"></div>
+  <div id="hotspotLayer"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <header id="topBar">
+      <div id="titleBadge">ABYSSAL<span>VAULT</span></div>
+      <div id="objectiveBox"><span class="obj-label">OBJECTIVE</span><span id="objectiveText"></span></div>
+      <div id="visorSwitcher" role="group" aria-label="Visor spectrum">
+        <button data-visor-btn="normal" class="active">1 NORMAL</button>
+        <button data-visor-btn="uv">2 UV</button>
+        <button data-visor-btn="thermal">3 THERMAL</button>
+      </div>
+    </header>
+
+    <aside id="leftPanel" class="panel">
+      <div class="bar-row"><span class="bar-label">OXYGEN</span><span id="o2Text" class="bar-val">100%</span></div>
+      <div class="bar-track"><div id="o2Fill" class="bar-fill o2" style="width:100%"></div></div>
+      <div class="bar-row"><span class="bar-label">HULL PRESSURE</span><span id="prText" class="bar-val">100%</span></div>
+      <div class="bar-track"><div id="prFill" class="bar-fill pr" style="width:100%"></div></div>
+      <div class="countdown-wrap"><span class="bar-label">ESCAPE WINDOW</span><div id="countdown" class="countdown">25:00</div></div>
+      <div id="capsuleStrip"></div>
+    </aside>
+
+    <aside id="blueprintBox" class="panel">
+      <div class="bp-head"><span>VAULT BLUEPRINT</span><span id="roomName">Airlock Antechamber</span></div>
+      <svg id="miniMap" viewBox="0 0 262 62" width="262" height="62" aria-label="Vault blueprint minimap"></svg>
+    </aside>
+
+    <footer id="bottomBar">
+      <div id="invWrap">
+        <button id="invPrev" class="btn small" aria-label="Previous inventory page">&lt;</button>
+        <div id="inventory"></div>
+        <button id="invNext" class="btn small" aria-label="Next inventory page">&gt;</button>
+        <span id="invPageLabel">0</span>
+      </div>
+      <nav id="actionBar">
+        <button id="btnCraft" class="btn">Craft</button>
+        <button id="btnLogs" class="btn">Logs</button>
+        <button id="btnHints" class="btn">Hints</button>
+        <button id="btnMap" class="btn">Map</button>
+        <button id="btnAchieve" class="btn">Awards</button>
+        <button id="btnSettings" class="btn">Settings</button>
+      </nav>
+    </footer>
+  </div>
+
+  <div id="toastLayer"></div>
+
+  <!-- Modal shell -->
+  <div id="modalRoot">
+    <div id="modalCard" class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Panel</h2>
+        <button id="modalClose" class="btn small" aria-label="Close">X</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Main menu over live 3D -->
+  <div id="menuOverlay">
+    <div class="menu-card">
+      <div class="menu-kicker">DEEP-SEA PRESSURE VAULT // 4,000 M</div>
+      <h1>ABYSSAL VAULT</h1>
+      <p class="menu-pitch">Your crew is gone. The vault is flooding with secrets written in
+        <b>ultraviolet ink</b> and <b>heat</b>. Switch your tri-spectrum visor, solve
+        16 puzzles across 4 rooms, and launch the last escape pod.</p>
+      <div class="menu-stats">
+        <span>4 ROOMS</span><span>16 PUZZLES</span><span>24 ITEMS</span><span>12 LOGS</span><span>4 ENDINGS</span>
+      </div>
+      <div id="modeCards"></div>
+      <button id="btnContinue" class="btn primary big hidden">Continue saved run</button>
+      <div class="menu-how">
+        <b>How to play:</b> click glowing hotspots to interact &middot; drag to look around &middot;
+        keys <b>1/2/3</b> switch visor (Normal / UV / Thermal) &middot; craft from the bottom bar &middot;
+        read crew logs - half the codes are hidden in other spectrums.
+      </div>
+      <div class="menu-foot">Fully offline &middot; procedural textures &amp; audio &middot; progress auto-saves locally</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsOverlay" class="hidden">
+    <div class="menu-card results-card">
+      <div class="menu-kicker" id="resultsKicker">ESCAPE COMPLETE</div>
+      <div id="resultsRank">S</div>
+      <h1 id="resultsTitle">RANK S</h1>
+      <p class="menu-pitch" id="resultsDesc"></p>
+      <div id="resultsStats"></div>
+      <button id="btnAgain" class="btn primary big">Play again</button>
+      <button id="btnMenu" class="btn big">Main menu</button>
+    </div>
+  </div>
+
+  <div id="fallback" class="hidden">
+    <div class="menu-card">
+      <h1>ABYSSAL VAULT</h1>
+      <p class="menu-pitch" id="fallbackMsg">WebGL is not available in this browser, so the 3D vault cannot render.
+        Try a recent desktop or mobile browser with hardware acceleration enabled.</p>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/contentManifest.js"></script>
+<script src="js/proceduralTextures.js"></script>
+<script src="js/audioSynth.js"></script>
+<script src="js/visorEffects.js"></script>
+<script src="js/puzzles/circuitEngine.js"></script>
+<script src="js/puzzles/valveEngine.js"></script>
+<script src="js/puzzles/fieldEngines.js"></script>
+<script src="js/renderer3d.js"></script>
+<script src="js/hudController.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
